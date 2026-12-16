@@ -3,7 +3,7 @@
 **Trust label:** `educational-reference`  
 **Catalog:** `wax-ecosystem-blueprint-catalog` (private index; not this public course)
 
-Split a fixture book around a mid price. Tiers are labels, not Alcor pools.
+Split a fixture book around a mid price. Tiers are labels, not Alcor pools. Unsent Alcor market-data URLs (tickers, orderbook depth, AMM pairs) live in `src/alcorReads.ts` — depth max **300**, default **50**, lowercase `ticker_id`. Course: [docs/ALCOR-READS.md](docs/ALCOR-READS.md).
 
 The August 2026 README described live Alcor depth, a vesting NFT, or a forecast. This tree does not do those things.
 
@@ -11,16 +11,17 @@ The August 2026 README described live Alcor depth, a vesting NFT, or a forecast.
 
 | Piece | Role |
 | --- | --- |
-| `src/depth.ts` | The pure rules |
-| `src/depth.test.ts` | The claims in the verification log |
-| `src/usecases.ts` | HTTP requests, built and not sent. No transaction is invented |
+| `src/depth.ts` | The pure imbalance rules |
+| `src/alcorReads.ts` | Unsent Alcor GET builders + 429 backoff |
+| `src/depth.test.ts` / `src/alcorReads.test.ts` | Locked claims |
+| `src/usecases.ts` | Older HTTP sketches; no transaction is invented |
 | `src/Demo.tsx` | Offline page |
 
 The course is [EDUCATION.md](EDUCATION.md). `npm test` runs the rules. `npm run dev` opens the page.
 
 ## Queries and unsigned transactions
 
-`src/api.ts` builds nodeos and Hyperion requests. The Alcor URL is `GET https://wax.alcor.exchange/api/markets`, the market list, not a depth or volume feed. `executed` is false. This repo did not call any host.
+`executed` is false. This repo did not call any host. Placing a trade is a signed chain action, not these GETs.
 
 Size imbalance on the sample is `-5000` bps. Notional imbalance is `-4285` bps. [SIZE-IS-NOT-NOTIONAL.md](SIZE-IS-NOT-NOTIONAL.md).
 

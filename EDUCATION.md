@@ -59,6 +59,12 @@ Imbalance is `(ask - bid) * 10000 / (bid + ask)`. Mid size is **left out** of th
 
 ---
 
+## Size is not the money
+
+`notionalRadar` multiplies each level by its price before it sums. On the sample book at mid 100 that is bid `2750`, ask `1100`, imbalance `-4285` bps. The size imbalance is `-5000`. [SIZE-IS-NOT-NOTIONAL.md](SIZE-IS-NOT-NOTIONAL.md).
+
+Moving the mid to `105` turns the level at `100` into a bid. Size below becomes `34`, at-mid becomes `0`, imbalance `-5454`. The tier tag does not choose the side.
+
 ## Masterclass
 
 Alcor v3 market APIs are a different surface (vault `ALCOR-API.md`). This file never fetches a book.

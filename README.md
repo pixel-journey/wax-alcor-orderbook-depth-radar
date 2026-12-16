@@ -22,6 +22,8 @@ The course is [EDUCATION.md](EDUCATION.md). `npm test` runs the rules. `npm run 
 
 `src/api.ts` builds nodeos and Hyperion requests. The Alcor URL is `GET https://wax.alcor.exchange/api/markets`, the market list, not a depth or volume feed. `executed` is false. This repo did not call any host.
 
+Size imbalance on the sample is `-5000` bps. Notional imbalance is `-4285` bps. [SIZE-IS-NOT-NOTIONAL.md](SIZE-IS-NOT-NOTIONAL.md).
+
 ## Related
 
 See the catalog. Do not describe this page as an Alcor position, a live swap, or a token unlock on an NFT.

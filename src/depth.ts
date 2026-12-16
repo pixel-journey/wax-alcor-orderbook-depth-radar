@@ -38,3 +38,23 @@ export const SAMPLE_LEVELS: Level[] = [
   { price: 100n, size: 4n, tierBps: 5 },
   { price: 110n, size: 10n, tierBps: 100 },
 ];
+
+/**
+ * Same split, but each level contributes price * size.
+ * Size imbalance and notional imbalance are different numbers.
+ * Not a quote and not an Alcor book.
+ */
+export function notionalRadar(levels: readonly Level[], mid: bigint): Radar {
+  radar(levels, mid);
+  let bid = 0n;
+  let ask = 0n;
+  let atMid = 0n;
+  for (const level of levels) {
+    const notion = level.price * level.size;
+    if (level.price < mid) bid += notion;
+    else if (level.price > mid) ask += notion;
+    else atMid += notion;
+  }
+  const sided = bid + ask;
+  return { bid, ask, atMid, imbalanceBps: ((ask - bid) * 10_000n) / sided };
+}

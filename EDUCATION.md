@@ -1,7 +1,7 @@
 # Education — size below a mid and size above it
 
 > **Rung:** `npm test` passes. The book is `SAMPLE_LEVELS`. It is not an Alcor depth snapshot.  
-> **The test is the rule.** A walk that pays through asks is [wax-automated-slippage-tolerance-optimizer](https://github.com/pixel-journey/wax-automated-slippage-tolerance-optimizer).
+> **The test is the rule.** Unsent Alcor market-data URLs are [docs/ALCOR-READS.md](docs/ALCOR-READS.md). A walk that pays through asks is [wax-automated-slippage-tolerance-optimizer](https://github.com/pixel-journey/wax-automated-slippage-tolerance-optimizer).
 
 ## Learning outcomes
 
@@ -9,7 +9,7 @@
 | --- | --- |
 | Beginner | Split bid / ask / at-mid size on the sample book |
 | Intermediate | Compute imbalance bps with mid excluded from the denominator |
-| Masterclass | Refuse to call this a live Alcor v2/v3 depth feed |
+| Masterclass | Build unsent Alcor ticker and orderbook URLs; depth max **300**; refuse calling the fixture a live feed |
 
 ---
 
@@ -50,12 +50,16 @@ Imbalance is `(ask - bid) * 10000 / (bid + ask)`. Mid size is **left out** of th
 | Put mid into bid+ask denominator | not this formula |
 | Cite as live Alcor depth | SAMPLE_LEVELS only |
 | Call imbalance a trade signal | teaching tag |
+| Orderbook depth 301 | refused by `buildOrderbook` |
+| Uppercase ticker path | normalize to lowercase; raw mixed case still builds via normalize |
 
 ### Exercises
 
 1. Bid size on SAMPLE? (**30**.)  
 2. Imbalance bps? (**-5000**.)  
-3. Is mid in the denominator? (**No**.)
+3. Is mid in the denominator? (**No**.)  
+4. Max depth this lab allows? (**300**.)  
+5. Does a 429 wait 0 ms? (**No** — 1000 / 2000 / 4000 / 8000.)
 
 ---
 
@@ -65,14 +69,21 @@ Imbalance is `(ask - bid) * 10000 / (bid + ask)`. Mid size is **left out** of th
 
 Moving the mid to `105` turns the level at `100` into a bid. Size below becomes `34`, at-mid becomes `0`, imbalance `-5454`. The tier tag does not choose the side.
 
-## Masterclass
+## Masterclass — HTTP without a swap
 
-Alcor v3 market APIs are a different surface (vault `ALCOR-API.md`). This file never fetches a book.
+| Path | Role |
+| --- | --- |
+| `/api/v2/tickers` | Market list |
+| `/api/v2/tickers/<id>/orderbook?depth=` | One book; default depth **50** |
+| `/api/v2/amm/pairs` | AMM, not spot |
+
+`ticker_id` is `symbol-contract_symbol-contract`, lowercase. Chain `get_table_rows` on `alcordexmain` is the wrong tool for a UI book. Placing a trade is still a signed action on a chain node, after confirm.
 
 ---
 
 ## What this course will not teach
 
-- Live order-book polling
-- Trade routing
+- Live order-book polling as a product requirement of this package
+- Trade routing or a recommended side
 - That imbalance is a buy/sell recommendation
+- That SAMPLE_LEVELS is an Alcor response

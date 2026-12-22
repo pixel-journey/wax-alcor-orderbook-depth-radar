@@ -3,7 +3,7 @@
 **Trust label:** `educational-reference`  
 **Catalog:** `wax-ecosystem-blueprint-catalog` (private index; not this public course)
 
-Split a fixture book around a mid price. Tiers are labels, not Alcor pools. Unsent Alcor market-data URLs (tickers, orderbook depth, AMM pairs) live in `src/alcorReads.ts` — depth max **300**, default **50**, lowercase `ticker_id`. Course: [docs/ALCOR-READS.md](docs/ALCOR-READS.md).
+Split a fixture book around a mid price. Tiers are labels, not Alcor pools. Unsent Alcor market-data URLs (tickers, orderbook depth, AMM pairs) live in `src/alcorReads.ts` — depth max **300**, default **50**, lowercase `ticker_id`. Course: [docs/ALCOR-READS.md](docs/ALCOR-READS.md). A mid is not a fill — [docs/QUOTE-NOT-FILL.md](docs/QUOTE-NOT-FILL.md).
 
 The August 2026 README described live Alcor depth, a vesting NFT, or a forecast. This tree does not do those things.
 
@@ -13,6 +13,7 @@ The August 2026 README described live Alcor depth, a vesting NFT, or a forecast.
 | --- | --- |
 | `src/depth.ts` | The pure imbalance rules |
 | `src/alcorReads.ts` | Unsent Alcor GET builders + 429 backoff |
+| `src/swapQuote.ts` | Market vs limit intent; quote ≠ fill |
 | `src/depth.test.ts` / `src/alcorReads.test.ts` | Locked claims |
 | `src/usecases.ts` | Older HTTP sketches; no transaction is invented |
 | `src/Demo.tsx` | Offline page |

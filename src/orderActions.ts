@@ -1,9 +1,9 @@
 /**
- * Educational WAX Alcor order-book action shapes (alcordexmain).
- * Does not broadcast. Does not read live books or balances.
+ * Educational WAX Alcor order-book action *sketches*.
+ * Does not broadcast. Does not invent a stable ABI.
  *
- * Host must confirm the live ABI on the target chain before packing.
  * Order-book accounts differ by chain: WAX `alcordexmain`, EOS/Telos `eostokensdex`.
+ * Host must pass action names from a live get_abi (abiReChecked: true).
  */
 
 export type Auth = { actor: string; permission: string };
@@ -16,24 +16,22 @@ export type ChainAction = {
 };
 
 const NAME = /^(?!.*\.\.)(?!\.)(?!.*\.$)[a-z1-5.]{1,12}$/;
-const QTY = /^[0-9]+\.[0-9]+ [A-Z]{1,7}$/;
+const ACTION = /^[a-z1-5.]{1,12}$/;
 
 export const WAX_ORDERBOOK = "alcordexmain" as const;
 
-/**
- * limit - place a limit order. Exact field names must match live ABI;
- * this sketch uses the common teaching surface (bid/ask + quantities).
- */
-export function buildLimitOrderAction(input: {
+export function buildLimitOrderSketch(input: {
   trader: string;
-  /** bid = buy base with quote; ask = sell base for quote */
   side: "bid" | "ask";
-  /** Market id from host (pair table) */
   marketId: number;
-  /** Amount of base asset */
+  /** Host-formatted amount / price strings */
   amount: string;
-  /** Price as quote per base, host-formatted */
   price: string;
+  /** From live get_abi only */
+  actionName: string;
+  /** Optional extra ABI fields */
+  abiData?: Record<string, unknown>;
+  abiReChecked: boolean;
   contract?: string;
   permission?: string;
 }):
@@ -48,11 +46,17 @@ export function buildLimitOrderAction(input: {
   if (!Number.isInteger(input.marketId) || input.marketId < 0) {
     return { ok: false, reason: "market_id must be a non-negative integer" };
   }
-  if (!QTY.test(input.amount)) {
-    return { ok: false, reason: "amount must look like '1.0000 SYMBOL'" };
+  if (!input.amount.trim() || !input.price.trim()) {
+    return { ok: false, reason: "amount and price must be non-empty host strings" };
   }
-  if (typeof input.price !== "string" || !input.price.trim()) {
-    return { ok: false, reason: "price must be a non-empty string from the host" };
+  if (input.abiReChecked !== true) {
+    return {
+      ok: false,
+      reason: "abiReChecked must be true after live get_abi for alcordexmain",
+    };
+  }
+  if (!ACTION.test(input.actionName)) {
+    return { ok: false, reason: "actionName must be an Antelope action name from ABI" };
   }
   const contract = input.contract ?? WAX_ORDERBOOK;
   if (!NAME.test(contract)) {
@@ -63,13 +67,13 @@ export function buildLimitOrderAction(input: {
     ok: true,
     executed: false,
     notes: [
-      "Depth radar GETs are not fills and not this action.",
-      "Re-check alcordexmain ABI; field names can differ by deployment.",
+      "Depth radar GETs are not fills.",
       "A mid from depth.ts is not an executable price without host formatting.",
+      "Action name and data keys must match the live ABI you just read.",
     ],
     action: {
       account: contract,
-      name: input.side === "bid" ? "buyreceipt" : "sellreceipt",
+      name: input.actionName,
       authorization: [
         { actor: input.trader, permission: input.permission ?? "active" },
       ],
@@ -77,17 +81,20 @@ export function buildLimitOrderAction(input: {
         market_id: input.marketId,
         amount: input.amount,
         price: input.price,
-        // Teaching placeholder — host maps to live ABI keys after get_abi
         side: input.side,
+        ...(input.abiData ?? {}),
       },
     },
   };
 }
 
-export function buildCancelOrderAction(input: {
+export function buildCancelOrderSketch(input: {
   trader: string;
   marketId: number;
   orderId: number;
+  actionName: string;
+  abiReChecked: boolean;
+  abiData?: Record<string, unknown>;
   contract?: string;
   permission?: string;
 }):
@@ -102,6 +109,15 @@ export function buildCancelOrderAction(input: {
   if (!Number.isInteger(input.orderId) || input.orderId < 0) {
     return { ok: false, reason: "order_id must be a non-negative integer" };
   }
+  if (input.abiReChecked !== true) {
+    return {
+      ok: false,
+      reason: "abiReChecked must be true after live get_abi",
+    };
+  }
+  if (!ACTION.test(input.actionName)) {
+    return { ok: false, reason: "actionName must be an Antelope action name from ABI" };
+  }
   const contract = input.contract ?? WAX_ORDERBOOK;
 
   return {
@@ -109,17 +125,18 @@ export function buildCancelOrderAction(input: {
     executed: false,
     notes: [
       "Cancel targets an open book order id from a host table read.",
-      "Not the same as withdrawing AtomicMarket deposit balances.",
+      "Not the same as AtomicMarket withdraw.",
     ],
     action: {
       account: contract,
-      name: "cancelorder",
+      name: input.actionName,
       authorization: [
         { actor: input.trader, permission: input.permission ?? "active" },
       ],
       data: {
         market_id: input.marketId,
         order_id: input.orderId,
+        ...(input.abiData ?? {}),
       },
     },
   };
